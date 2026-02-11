@@ -45,9 +45,11 @@ class YieldTable1D : protected YieldTable
 
     unsigned int NStellarMasses;
     unsigned int NElements;
-    bool stellar_mass_in_log;
-    bool yield_in_log;
 
     double* stellar_masses;
     double* yields;
+
+    /* TODO: add option to store table in log scale in x/y dimension */
+    bool stellar_mass_in_log;
+    bool yield_in_log;
 };
