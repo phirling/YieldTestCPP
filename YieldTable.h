@@ -1,0 +1,53 @@
+/*!
+ * \file        
+ * \date        02/2026
+ * \author      Patrick Hirling
+ * \brief       
+ * \details
+ */
+
+#include <string>
+#include "vars.h"
+
+/* Abstract base class for yield tables */
+class YieldTable
+{
+  public:
+    YieldTable(const std::string & fname, const std::string & tablename, int ndim);
+    
+    int get_Ndim() {return Ndim; }
+    std::string get_name() {return name; }
+    std::string get_filename() {return filename; }
+
+  protected:
+    virtual void read_hdf5_yield_table(const std::string & fname) = 0;
+
+  private:
+    unsigned int Ndim;
+    std::string name;
+    std::string filename;
+};
+
+/* 1D yield table (only dependent on progenitor mass) */
+class YieldTable1D : protected YieldTable
+{
+  public:
+    YieldTable1D(const std::string & fname, const std::string & tablename);
+    ~YieldTable1D();
+
+    void get_yields(double& total_ejected_mass, double (&yields_mass_array)[NOCTUA_N_CHEM_ELEMENTS],
+      double const& progenitor_mass);
+
+  private:
+    void read_hdf5_yield_table(const std::string & fname) override;
+    inline double linear_interpolation_1d_single_element(const double &val, int i, int k_elem);
+    void linear_interpolation_1d_all_elements(const double &val, int i, double (&yields_mass_array)[NOCTUA_N_CHEM_ELEMENTS]);
+
+    unsigned int NStellarMasses;
+    unsigned int NElements;
+    bool stellar_mass_in_log;
+    bool yield_in_log;
+
+    double* stellar_masses;
+    double* yields;
+};
