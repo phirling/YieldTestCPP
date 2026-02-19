@@ -146,6 +146,7 @@ void YieldTable1D::get_yields(double& total_ejected_mass, double (&yields_mass_a
     {
       printf("Below\n");
       /* For now, set yields to zero outside table range */
+      total_ejected_mass = 0;
       for (int k=0 ; k < NOCTUA_N_CHEM_ELEMENTS ; ++k)
         {
           yields_mass_array[k] = 0.0;
@@ -155,6 +156,7 @@ void YieldTable1D::get_yields(double& total_ejected_mass, double (&yields_mass_a
     {
       printf("Above\n");
       /* For now, set yields to zero outside table range */
+      total_ejected_mass = 0;
       for (int k=0 ; k < NOCTUA_N_CHEM_ELEMENTS ; ++k)
         {
           yields_mass_array[k] = 0.0;
