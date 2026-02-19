@@ -53,3 +53,31 @@ class YieldTable1D : protected YieldTable
     bool stellar_mass_in_log;
     bool yield_in_log;
 };
+
+/* 2D yield table (dependent on metallicity and progenitor mass) */
+class YieldTable2D : protected YieldTable
+{
+  public:
+    YieldTable2D(const std::string & fname, const std::string & tablename);
+    ~YieldTable2D();
+
+    void get_yields(double& total_ejected_mass, double (&yields_mass_array)[NOCTUA_N_CHEM_ELEMENTS],
+      double const& progenitor_metallicity, double const& progenitor_mass);
+
+  private:
+    void read_hdf5_yield_table(const std::string & fname) override;
+    void linear_interpolation_2d_all_elements(const double &val_Z, const double &val_M,
+      int i, int j, double (&yields_mass_array)[NOCTUA_N_CHEM_ELEMENTS]);
+
+    unsigned int NMetallicities;
+    unsigned int NStellarMasses;
+    unsigned int NElements;
+
+    double* metallicities;
+    double* stellar_masses;
+    double* yields;
+
+    bool metallicity_in_log;
+    bool stellar_mass_in_log;
+    bool yield_in_log;
+};
