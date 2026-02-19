@@ -26,6 +26,29 @@ inline void read_hdf5_int_attr(hid_t obj_id, const char *attr_name, int *buf)
     H5Aclose(attr_id);
   }
 
+/*! \brief Read an boolean attribute of a HDF5 object (with error handling)
+ *
+ *  \param obj_id HDF5 identifier of parent object (e.g. group, file, dataset)
+ *  \param attr_name Name of the attribute to read
+ *  \param buf Buffer to store the read value
+ */
+inline void read_hdf5_bool_attr(hid_t obj_id, const char *attr_name, bool *buf)
+  {
+    hid_t attr_id = H5Aopen(obj_id, attr_name, H5P_DEFAULT);
+    if (attr_id < 0)
+    {
+      printf("Cannot find attribute '%s'\n", attr_name);
+      exit(EXIT_FAILURE);
+    }
+    hid_t status = H5Aread(attr_id, H5T_NATIVE_HBOOL, buf);
+    if (status < 0)
+    {
+      printf("Cannot read attribute '%s'\n", attr_name);
+      exit(EXIT_FAILURE);
+    }
+    H5Aclose(attr_id);
+  }
+
 /* TODO: add equivalent helpers for char and bool attributes */
 
 /*! \brief Checks that the dataspace of a HDF5 dataset has the expected size
