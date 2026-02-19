@@ -16,7 +16,7 @@
  *  \param tablename Semantic name given to the yield table
  */
 YieldTable1D::YieldTable1D(const std::string & fname, const std::string & tablename)
-  : YieldTable(fname, tablename, 1), stellar_mass_in_log(false),  yield_in_log(false) // For now, no option to store in log scale
+  : YieldTable(fname, tablename, 1)
   {
     printf("NOCTUA: Setting up yield table '%s' from base file '%s'...\n", get_name().c_str(), get_filename().c_str());
     read_hdf5_yield_table(fname);
@@ -107,7 +107,8 @@ void YieldTable1D::read_hdf5_yield_table(const std::string & fname)
     /* Set class attributes */
     this->NStellarMasses = NMass;
     this->NElements = NElements;
-    /* TODO: bools for log tables */
+
+    printf("masses/yields in log: %d / %d\n", stellar_mass_in_log, yield_in_log);
 
     /* ----------------------------------------------------- */
 
@@ -145,26 +146,27 @@ void YieldTable1D::read_hdf5_yield_table(const std::string & fname)
 void YieldTable1D::get_yields(double& total_ejected_mass, double (&yields_mass_array)[NOCTUA_N_CHEM_ELEMENTS],
   double const& progenitor_mass)
   {
-    /* Ensure that the given mass is within table range */
-    if (progenitor_mass < this->stellar_masses[0])
+    /* First, convert things to log if needed */
+    double val_M;
+    if (this->stellar_mass_in_log)
     {
-      printf("Below\n");
-      /* For now, set yields to zero outside table range */
-      total_ejected_mass = 0;
-      for (int k=0 ; k < NOCTUA_N_CHEM_ELEMENTS ; ++k)
-        {
-          yields_mass_array[k] = 0.0;
-        }
+      val_M = log10(progenitor_mass);
     }
-    else if (progenitor_mass > this->stellar_masses[this->NStellarMasses - 1])
+    else
     {
-      printf("Above\n");
-      /* For now, set yields to zero outside table range */
+      val_M = progenitor_mass;
+    }
+
+    /* Treat boundary cases */
+    /* For mass, set yields to zero outside mass range */
+    if ((val_M < this->stellar_masses[0]) || (val_M > this->stellar_masses[NStellarMasses-1]))
+    {
       total_ejected_mass = 0;
       for (int k=0 ; k < NOCTUA_N_CHEM_ELEMENTS ; ++k)
         {
           yields_mass_array[k] = 0.0;
         }
+      return;
     }
     else
     {
@@ -176,6 +178,15 @@ void YieldTable1D::get_yields(double& total_ejected_mass, double (&yields_mass_a
 
       /* Do linear interpolation for all 10 elements */
       linear_interpolation_1d_all_elements(progenitor_mass, i, yields_mass_array);
+
+      /* Convert from log if needed */
+      if (this->yield_in_log)
+      {
+        for (int k=0 ; k < NOCTUA_N_CHEM_ELEMENTS ; ++k)
+          {
+            yields_mass_array[k] = pow(10, yields_mass_array[k]);
+          }
+      }
 
       /* Also compute total ejected mass (sum of yields of all elements) */
       total_ejected_mass = 0;
@@ -355,8 +366,6 @@ void YieldTable2D::read_hdf5_yield_table(const std::string & fname)
     this->NMetallicities = NMet;
     this->NStellarMasses = NMass;
     this->NElements = NElements;
-
-    /* TODO: bools for log tables */
     printf("Metallicities/masses/yields in log: %d / %d / %d\n", metallicity_in_log, stellar_mass_in_log, yield_in_log);
 
     /* ----------------------------------------------------- */
