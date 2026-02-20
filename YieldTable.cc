@@ -108,8 +108,6 @@ void YieldTable1D::read_hdf5_yield_table(const std::string & fname)
     this->NStellarMasses = NMass;
     this->NElements = NElements;
 
-    printf("masses/yields in log: %d / %d\n", stellar_mass_in_log, yield_in_log);
-
     /* ----------------------------------------------------- */
 
     /* Test */
@@ -135,6 +133,10 @@ void YieldTable1D::read_hdf5_yield_table(const std::string & fname)
 
     H5Gclose(group_id);
     H5Fclose(file_id);
+
+    printf("NOCTUA_INIT: Successfully initialized yield table. NMass=%d (log: %d), NElem=%d, Yields in log: %d\n",
+      this->NStellarMasses, this->stellar_mass_in_log,
+      this->NElements, this->yield_in_log);
   }
 
 /*! \brief Get yields for a progenitor star as a function of its mass
@@ -172,12 +174,12 @@ void YieldTable1D::get_yields(double& total_ejected_mass, double (&yields_mass_a
     {
       /* Find interpolation point */
       int i = 0;
-      while(progenitor_mass > this->stellar_masses[i + 1])
+      while(val_M > this->stellar_masses[i + 1])
         {++i;}
       printf("Interpolation point: i=%d\n",i);
 
       /* Do linear interpolation for all 10 elements */
-      linear_interpolation_1d_all_elements(progenitor_mass, i, yields_mass_array);
+      linear_interpolation_1d_all_elements(val_M, i, yields_mass_array);
 
       /* Convert from log if needed */
       if (this->yield_in_log)
@@ -400,7 +402,21 @@ void YieldTable2D::read_hdf5_yield_table(const std::string & fname)
 
     H5Gclose(group_id);
     H5Fclose(file_id);
+
+    printf("NOCTUA_INIT: Successfully initialized yield table. NZ=%d (log: %d), NMass=%d (log: %d), NElem=%d, Yields in log: %d\n",
+      this->NMetallicities, this->metallicity_in_log,
+      this->NStellarMasses, this->stellar_mass_in_log,
+      this->NElements, this->yield_in_log);
   }
+
+/*
+Note
+----
+Recall that the yields are stored as a 3D array in C-ordering, such that
+yields[i,j,k] means Yield of element k at stellar mass j and metallicity i
+and
+yields[i,j,k] = NStellarMasses * NElements * i + NElements * j + k
+*/
 
 /*! \brief Linear interpolation helper function
  *

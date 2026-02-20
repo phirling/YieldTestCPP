@@ -49,8 +49,6 @@ inline void read_hdf5_bool_attr(hid_t obj_id, const char *attr_name, bool *buf)
     H5Aclose(attr_id);
   }
 
-/* TODO: add equivalent helpers for char and bool attributes */
-
 /*! \brief Checks that the dataspace of a HDF5 dataset has the expected size
  *
  *  This function reads the extent of a HDF5 dataspace and compares it to provided
