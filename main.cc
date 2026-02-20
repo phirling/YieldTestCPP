@@ -40,7 +40,7 @@ int main()
 
     test_mass = 35;
     printf("\n Testing with star of mass=%g...\n", test_mass);
-    YT1.get_yields(ejected_mass, testyields, test_mass);
+    YT1.get_yields(ejected_mass, testyields, 0.1, test_mass); // Test the overloaded method with ignored Z argument
     printf("Total ejected mass = %g\n", ejected_mass);
     printf("Full yields: [");
     for (int k=0 ; k < NOCTUA_N_CHEM_ELEMENTS ; ++k)

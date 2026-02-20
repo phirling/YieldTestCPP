@@ -15,6 +15,9 @@ class YieldTable
   public:
     YieldTable(const std::string & fname, const std::string & tablename, int ndim);
     
+    virtual void get_yields(double& total_ejected_mass, double (&yields_mass_array)[NOCTUA_N_CHEM_ELEMENTS],
+      double const& progenitor_metallicity, double const& progenitor_mass) = 0;
+
     int get_Ndim() {return Ndim; }
     std::string get_name() {return name; }
     std::string get_filename() {return filename; }
@@ -35,6 +38,11 @@ class YieldTable1D : public YieldTable
 
     void get_yields(double& total_ejected_mass, double (&yields_mass_array)[NOCTUA_N_CHEM_ELEMENTS],
       double const& progenitor_mass);
+      
+    /* Allow calling with metallicity (ignored argument) */
+    void get_yields(double& total_ejected_mass, double (&yields_mass_array)[NOCTUA_N_CHEM_ELEMENTS],
+      double const& progenitor_metallicity, double const& progenitor_mass) override
+        {get_yields(total_ejected_mass, yields_mass_array, progenitor_mass);}
 
   private:
     void read_hdf5_yield_table(const std::string & fname) override;
