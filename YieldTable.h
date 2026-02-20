@@ -19,17 +19,15 @@ class YieldTable
     std::string get_name() {return name; }
     std::string get_filename() {return filename; }
 
-  protected:
-    virtual void read_hdf5_yield_table(const std::string & fname) = 0;
-
   private:
+    virtual void read_hdf5_yield_table(const std::string & fname) = 0;
     unsigned int Ndim;
     std::string name;
     std::string filename;
 };
 
 /* 1D yield table (only dependent on progenitor mass) */
-class YieldTable1D : protected YieldTable
+class YieldTable1D : public YieldTable
 {
   public:
     YieldTable1D(const std::string & fname, const std::string & tablename);
@@ -55,7 +53,7 @@ class YieldTable1D : protected YieldTable
 };
 
 /* 2D yield table (dependent on metallicity and progenitor mass) */
-class YieldTable2D : protected YieldTable
+class YieldTable2D : public YieldTable
 {
   public:
     YieldTable2D(const std::string & fname, const std::string & tablename);
